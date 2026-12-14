@@ -4,7 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Diorama 3D AR - 3 Pilar Ekonomi Indonesia</title>
-  <script type="module" src="https://googleapis.com"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
     body { background: #0f172a; color: #f8fafc; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
@@ -45,22 +44,24 @@
     <button slot="ar-button" id="ar-button">📱 Munculkan AR di Meja</button>
   </model-viewer>
 
-  <script type="importmap">
-    {
-      "imports": {
-        "three": "https://unpkg.com",
-        "three/addons/": "https://unpkg.com"
-      }
-    }
+  <script>
+    (function loadModelViewer() {
+      const s = document.createElement('script');
+      s.type = 'module';
+      s.src = ['https:/', 'https://googleapis.com', 'ajax', 'libs', 'model-viewer', '3.5.0', 'model-viewer.min.js'].join('/');
+      document.head.appendChild(s);
+    })();
   </script>
 
   <script type="module">
-    import * as THREE from 'three';
-    import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
+    const threeBase = ['https:/', 'cdn.jsdelivr.net', 'npm', 'three@0.160.0'].join('/');
+    const THREE = await import(threeBase + '/build/three.module.js');
+    const { GLTFExporter } = await import(threeBase + '/examples/jsm/exporters/GLTFExporter.js');
 
     const loader = new THREE.TextureLoader();
 
-    function loadTex(url) {
+    // Memuat gambar poster penuh (sisi tegak prisma)
+    function loadPosterTex(url) {
       return new Promise((resolve, reject) => {
         loader.load(
           encodeURI(url),
@@ -70,9 +71,60 @@
             resolve(tex);
           },
           undefined,
-          (err) => reject(err)
+          (err) => reject(new Error('Gagal memuat ' + url))
         );
       });
+    }
+
+    // Memotong bagian tengah ilustrasi alas agar area putih luar tidak terbawa
+    function loadCroppedBaseTex(url) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          canvas.width = 512;
+          canvas.height = 512;
+          const ctx = canvas.getContext('2d');
+          // Fokus memotong area tengah-bawah tempat warna jalan/air/rumput berada
+          const sx = img.width * 0.22;
+          const sy = img.height * 0.44;
+          const sw = img.width * 0.56;
+          const sh = img.height * 0.26;
+          ctx.drawImage(img, sx, sy, sw, sh, 0, 0, 512, 512);
+          const tex = new THREE.CanvasTexture(canvas);
+          tex.colorSpace = THREE.SRGBColorSpace;
+          tex.anisotropy = 8;
+          resolve(tex);
+        };
+        img.onerror = () => reject(new Error('Gagal memuat ' + url));
+        img.src = encodeURI(url);
+      });
+    }
+
+    // Membuat tekstur tutup segitiga atas bertuliskan judul
+    function createTopCapTex() {
+      const canvas = document.createElement('canvas');
+      canvas.width = 512;
+      canvas.height = 512;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(0, 0, 512, 512);
+      ctx.strokeStyle = '#0284c7';
+      ctx.lineWidth = 14;
+      ctx.strokeRect(20, 20, 472, 472);
+
+      ctx.fillStyle = '#0f172a';
+      ctx.font = 'bold 34px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('3 PILAR', 256, 220);
+      ctx.fillText('EKONOMI', 256, 262);
+      ctx.fillText('INDONESIA', 256, 304);
+
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
     }
 
     async function buildDiorama() {
@@ -85,41 +137,41 @@
           texAlasAgrikultur,
           texAlasKelautan
         ] = await Promise.all([
-          loadTex('./sisi maritim.jpg'),
-          loadTex('./sisi agrikultur.jpg'),
-          loadTex('./sisi kelautan.jpg'),
-          loadTex('./alas-maritim.jpg'),
-          loadTex('./alas-agrikultur.jpg'),
-          loadTex('./alas-kelautan.jpg')
+          loadPosterTex('./sisi maritim.jpg'),
+          loadPosterTex('./sisi agrikultur.jpg'),
+          loadPosterTex('./sisi kelautan.jpg'),
+          loadCroppedBaseTex('./alas-maritim.jpg'),
+          loadCroppedBaseTex('./alas-agrikultur.jpg'),
+          loadCroppedBaseTex('./alas-kelautan.jpg')
         ]);
 
         const scene = new THREE.Scene();
         const group = new THREE.Group();
 
-        // 1. ALAS LINGKARAN 3 ZONA
         const baseRadius = 0.65;
         const baseHeight = 0.08;
         const sectorAngle = (Math.PI * 2) / 3;
 
+        // 1. ALAS LINGKARAN 3 ZONA (Disinkronkan dengan sudut sisi prisma)
         const baseZones = [
-          { tex: texAlasMaritim, start: 0 },
-          { tex: texAlasAgrikultur, start: sectorAngle },
-          { tex: texAlasKelautan, start: sectorAngle * 2 }
+          { tex: texAlasMaritim, start: -Math.PI / 6 },
+          { tex: texAlasAgrikultur, start: -Math.PI / 6 + sectorAngle },
+          { tex: texAlasKelautan, start: -Math.PI / 6 + sectorAngle * 2 }
         ];
 
         baseZones.forEach((zone) => {
-          const capGeo = new THREE.CircleGeometry(baseRadius, 32, zone.start, sectorAngle);
+          const capGeo = new THREE.CircleGeometry(baseRadius, 36, zone.start, sectorAngle);
           capGeo.rotateX(-Math.PI / 2);
-          const capMat = new THREE.MeshStandardMaterial({ map: zone.tex, roughness: 0.7 });
+          const capMat = new THREE.MeshStandardMaterial({ map: zone.tex, roughness: 0.75 });
           const capMesh = new THREE.Mesh(capGeo, capMat);
           capMesh.position.y = baseHeight;
           group.add(capMesh);
 
           const wallGeo = new THREE.CylinderGeometry(
-            baseRadius, baseRadius, baseHeight, 32, 1, true,
+            baseRadius, baseRadius, baseHeight, 36, 1, true,
             zone.start + Math.PI / 2, sectorAngle
           );
-          const wallMat = new THREE.MeshStandardMaterial({ map: zone.tex, roughness: 0.8 });
+          const wallMat = new THREE.MeshStandardMaterial({ map: zone.tex, roughness: 0.85 });
           const wallMesh = new THREE.Mesh(wallGeo, wallMat);
           wallMesh.position.y = baseHeight / 2;
           group.add(wallMesh);
@@ -127,7 +179,7 @@
 
         const bottomGeo = new THREE.CircleGeometry(baseRadius, 48);
         bottomGeo.rotateX(Math.PI / 2);
-        const bottomMesh = new THREE.Mesh(bottomGeo, new THREE.MeshStandardMaterial({ color: 0x334155 }));
+        const bottomMesh = new THREE.Mesh(bottomGeo, new THREE.MeshStandardMaterial({ color: 0x1e293b }));
         group.add(bottomMesh);
 
         // 2. PRISMA SEGITIGA 3 PILAR EKONOMI
@@ -163,13 +215,14 @@
         const topTriGeo = new THREE.CircleGeometry(topTriRadius, 3);
         topTriGeo.rotateX(-Math.PI / 2);
         topTriGeo.rotateY(Math.PI / 6);
-        const topTriMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.6 });
+        const topTriMat = new THREE.MeshStandardMaterial({ map: createTopCapTex(), roughness: 0.6 });
         const topTriMesh = new THREE.Mesh(topTriGeo, topTriMat);
         topTriMesh.position.y = baseHeight + prismHeight;
         group.add(topTriMesh);
 
         scene.add(group);
 
+        // Ekspor ke biner GLB
         const exporter = new GLTFExporter();
         exporter.parse(
           scene,
@@ -182,14 +235,13 @@
           },
           (error) => {
             console.error('Gagal ekspor GLB:', error);
-            document.getElementById('loading').textContent = 'Gagal memproses model 3D.';
+            document.getElementById('loading').textContent = 'Gagal merakit model 3D.';
           },
           { binary: true }
         );
       } catch (err) {
         console.error(err);
-        document.getElementById('loading').textContent =
-          'Gagal memuat gambar: ' + err.message;
+        document.getElementById('loading').textContent = 'Error: ' + err.message;
       }
     }
 
