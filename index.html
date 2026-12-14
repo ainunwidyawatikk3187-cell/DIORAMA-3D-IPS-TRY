@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Diorama 3D AR - 3 Pilar Ekonomi Indonesia</title>
-  <script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
+  <script src="https://aframe.io"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
     body { overflow: hidden; background: #0f172a; touch-action: none; }
@@ -40,60 +40,58 @@
       <img id="alas-kelautan" src="alas-kelautan.jpg" crossorigin="anonymous" />
     </a-assets>
 
-    <!-- Pencahayaan -->
-    <a-light type="ambient" intensity="0.95"></a-light>
-    <a-light type="directional" position="2 4 3" intensity="0.75"></a-light>
-   
-   <!-- Kamera -->
-    <a-box position="0 0.7 2.2" width="0.01" height="0.01" depth="0.01" material="opacity: 0; transparent: true">
+    <!-- Pencahayaan Merata 360 Derajat (Depan, Belakang, Atas) -->
+    <a-light type="ambient" intensity="1.35"></a-light>
+    <a-light type="directional" position="2 4 3" intensity="0.5"></a-light>
+    <a-light type="directional" position="-2 3 -3" intensity="0.5"></a-light>
+
+    <!-- Kamera (Position Y = -1.0 agar diorama pas di tengah layar) -->
+    <a-box position="0 -1.0 1.95" width="0.01" height="0.01" depth="0.01" material="opacity: 0; transparent: true">
       <a-camera look-controls="enabled: false" wasd-controls="enabled: false"></a-camera>
     </a-box>
 
     <!-- Wadah Utama Diorama -->
-    <a-box id="diorama-root" position="0 0 0" width="0.01" height="0.01" depth="0.01" material="opacity: 0; transparent: true">
+    <a-box id="diorama-root" position="0 0 0" rotation="16 0 0" width="0.01" height="0.01" depth="0.01" material="opacity: 0; transparent: true">
 
       <!-- 1. ALAS LINGKARAN 3 ZONA -->
-      <!-- Zona Maritim (Abu-abu) -->
-      <a-cylinder position="0 0.04 0" radius="0.65" height="0.08" theta-start="0" theta-length="120" color="#64748b"></a-cylinder>
-      <a-circle position="0 0.081 0" rotation="-90 0 0" radius="0.64" theta-start="0" theta-length="120" src="#alas-maritim"></a-circle>
+      <!-- Zona Maritim (Abu-abu Aspal) -->
+      <a-cylinder position="0 0.04 0" radius="0.65" height="0.08" theta-start="0" theta-length="120" color="#94a3b8"></a-cylinder>
+      <a-circle position="0 0.081 0" rotation="-90 0 0" radius="0.648" theta-start="0" theta-length="120"
+        material="src: #alas-maritim; repeat: 0.42 0.42; offset: 0.29 0.22; roughness: 0.9"></a-circle>
 
-      <!-- Zona Agrikultur (Hijau) -->
-      <a-cylinder position="0 0.04 0" radius="0.65" height="0.08" theta-start="120" theta-length="120" color="#22c55e"></a-cylinder>
-      <a-circle position="0 0.081 0" rotation="-90 0 0" radius="0.64" theta-start="120" theta-length="120" src="#alas-agrikultur"></a-circle>
+      <!-- Zona Agrikultur (Hijau Rumput) -->
+      <a-cylinder position="0 0.04 0" radius="0.65" height="0.08" theta-start="120" theta-length="120" color="#65a30d"></a-cylinder>
+      <a-circle position="0 0.081 0" rotation="-90 0 0" radius="0.648" theta-start="120" theta-length="120"
+        material="src: #alas-agrikultur; repeat: 0.42 0.42; offset: 0.29 0.22; roughness: 0.9"></a-circle>
 
-      <!-- Zona Kelautan (Biru) -->
-      <a-cylinder position="0 0.04 0" radius="0.65" height="0.08" theta-start="240" theta-length="120" color="#0284c7"></a-cylinder>
-      <a-circle position="0 0.081 0" rotation="-90 0 0" radius="0.64" theta-start="240" theta-length="120" src="#alas-kelautan"></a-circle>
+      <!-- Zona Kelautan (Biru Laut) -->
+      <a-cylinder position="0 0.04 0" radius="0.65" height="0.08" theta-start="240" theta-length="120" color="#38bdf8"></a-cylinder>
+      <a-circle position="0 0.081 0" rotation="-90 0 0" radius="0.648" theta-start="240" theta-length="120"
+        material="src: #alas-kelautan; repeat: 0.42 0.42; offset: 0.29 0.22; roughness: 0.9"></a-circle>
 
       <!-- 2. PRISMA SEGITIGA 3 PILAR EKONOMI -->
-      <!-- Sisi 1: Ekonomi Maritim -->
       <a-plane position="0.081 0.605 0.14" rotation="0 30 0" width="0.56" height="1.05" src="#sisi-maritim" side="double"></a-plane>
-
-      <!-- Sisi 2: Ekonomi Agrikultur -->
       <a-plane position="0.081 0.605 -0.14" rotation="0 150 0" width="0.56" height="1.05" src="#sisi-agrikultur" side="double"></a-plane>
-
-      <!-- Sisi 3: Ekonomi Kelautan -->
       <a-plane position="-0.162 0.605 0" rotation="0 -90 0" width="0.56" height="1.05" src="#sisi-kelautan" side="double"></a-plane>
 
-      <!-- 3. TUTUP ATAS PRISMA SEGITIGA -->
-      <a-circle position="0 1.131 0" rotation="-90 30 0" radius="0.323" segments="3" color="#f8fafc"></a-circle>
-      <a-text value="3 PILAR\nEKONOMI\nINDONESIA" position="0 1.135 0" rotation="-90 0 0" align="center" color="#0f172a" width="0.85"></a-text>
+      <!-- 3. TUTUP ATAS PRISMA SEGITIGA + BINGKAI -->
+      <a-circle position="0 1.131 0" rotation="-90 30 0" radius="0.323" segments="3" color="#0284c7"></a-circle>
+      <a-circle position="0 1.133 0" rotation="-90 30 0" radius="0.302" segments="3" color="#f8fafc"></a-circle>
+      <a-text value="3 PILAR\nEKONOMI\nINDONESIA" position="0 1.136 0" rotation="-90 0 0" align="center" color="#0f172a" width="0.88" font="roboto"></a-text>
 
     </a-box>
   </a-scene>
 
   <script>
-    // Kontrol putar manual dengan jari/mouse & pinch zoom
     const root = document.getElementById('diorama-root');
     let isDragging = false, prevX = 0, prevY = 0;
-    let rotY = 0, rotX = 12, scale = 1, initialPinch = null;
+    let rotY = 0, rotX = 16, scale = 1, initialPinch = null;
 
     function updateTransform() {
       root.setAttribute('rotation', `${rotX} ${rotY} 0`);
       root.setAttribute('scale', `${scale} ${scale} ${scale}`);
     }
 
-    // Putar otomatis pelan saat tidak disentuh
     setInterval(() => {
       if (!isDragging) {
         rotY = (rotY + 0.35) % 360;
@@ -111,7 +109,6 @@
       updateTransform();
     });
 
-    // Zoom dengan scroll mouse (laptop) atau cubit 2 jari (HP)
     window.addEventListener('wheel', (e) => {
       scale = Math.max(0.5, Math.min(2.4, scale - e.deltaY * 0.001));
       updateTransform();
