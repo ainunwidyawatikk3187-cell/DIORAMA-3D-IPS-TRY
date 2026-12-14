@@ -53,31 +53,31 @@
     <!-- Wadah Utama Diorama (Sejajar tinggi mata 1.6m di tengah layar) -->
     <a-box id="diorama-root" position="0 1.05 0" rotation="16 0 0" width="0.01" height="0.01" depth="0.01" material="opacity: 0; transparent: true">
 
-      <!-- 1. ALAS LINGKARAN 3 ZONA (Sejajar dengan sisi poster di atasnya) -->
-      <!-- Zona Maritim (Abu-abu Aspal) -->
-      <a-cylinder position="0 0.04 0" radius="0.65" height="0.08" theta-start="0" theta-length="120" material="shader: flat; color: #94a3b8"></a-cylinder>
+     <!-- 1. ALAS LINGKARAN 3 ZONA (100% Sejajar & Bersih Tanpa Tepi Putih) -->
+      <!-- Zona Agrikultur (Hijau Rumput - Tepat di bawah poster Agrikultur) -->
+      <a-cylinder position="0 0.04 0" radius="0.65" height="0.08" theta-start="0" theta-length="120" material="shader: flat; color: #65a30d"></a-cylinder>
       <a-circle position="0 0.082 0" rotation="-90 0 0" radius="0.648" theta-start="0" theta-length="120"
-        material="shader: flat; src: #alas-maritim; repeat: 0.42 0.42; offset: 0.29 0.22"></a-circle>
+        material="shader: flat; src: #alas-agrikultur; repeat: 0.26 0.26; offset: 0.37 0.22"></a-circle>
 
-      <!-- Zona Agrikultur (Hijau Rumput) -->
-      <a-cylinder position="0 0.04 0" radius="0.65" height="0.08" theta-start="240" theta-length="120" material="shader: flat; color: #65a30d"></a-cylinder>
-      <a-circle position="0 0.082 0" rotation="-90 0 0" radius="0.648" theta-start="240" theta-length="120"
-        material="shader: flat; src: #alas-agrikultur; repeat: 0.42 0.42; offset: 0.29 0.22"></a-circle>
-
-      <!-- Zona Kelautan (Biru Laut) -->
+      <!-- Zona Kelautan (Biru Laut - Tepat di bawah poster Kelautan) -->
       <a-cylinder position="0 0.04 0" radius="0.65" height="0.08" theta-start="120" theta-length="120" material="shader: flat; color: #0284c7"></a-cylinder>
       <a-circle position="0 0.082 0" rotation="-90 0 0" radius="0.648" theta-start="120" theta-length="120"
-        material="shader: flat; src: #alas-kelautan; repeat: 0.42 0.42; offset: 0.29 0.22"></a-circle>
+        material="shader: flat; src: #alas-kelautan; repeat: 0.26 0.26; offset: 0.37 0.22"></a-circle>
 
-      <!-- 2. PRISMA SEGITIGA 3 PILAR EKONOMI (shader: flat agar terang 100% 360 derajat) -->
+      <!-- Zona Maritim (Abu-abu Aspal - Tepat di bawah poster Maritim) -->
+      <a-cylinder position="0 0.04 0" radius="0.65" height="0.08" theta-start="240" theta-length="120" material="shader: flat; color: #94a3b8"></a-cylinder>
+      <a-circle position="0 0.082 0" rotation="-90 0 0" radius="0.648" theta-start="240" theta-length="120"
+        material="shader: flat; src: #alas-maritim; repeat: 0.26 0.26; offset: 0.37 0.22"></a-circle>
+
+      <!-- 2. PRISMA SEGITIGA 3 PILAR EKONOMI -->
       <a-plane position="0.081 0.605 0.14" rotation="0 30 0" width="0.56" height="1.05" material="shader: flat; src: #sisi-maritim; side: double"></a-plane>
       <a-plane position="0.081 0.605 -0.14" rotation="0 150 0" width="0.56" height="1.05" material="shader: flat; src: #sisi-agrikultur; side: double"></a-plane>
       <a-plane position="-0.162 0.605 0" rotation="0 -90 0" width="0.56" height="1.05" material="shader: flat; src: #sisi-kelautan; side: double"></a-plane>
 
-      <!-- 3. TUTUP ATAS PRISMA SEGITIGA + BINGKAI -->
-      <a-circle position="0 1.131 0" rotation="-90 30 0" radius="0.323" segments="3" material="shader: flat; color: #0284c7"></a-circle>
-      <a-circle position="0 1.133 0" rotation="-90 30 0" radius="0.302" segments="3" material="shader: flat; color: #f8fafc"></a-circle>
-      <a-text value="3 PILAR\nEKONOMI\nINDONESIA" position="0 1.136 0" rotation="-90 0 0" align="center" color="#0f172a" width="0.88" font="roboto"></a-text>
+      <!-- 3. TUTUP ATAS PRISMA SEGITIGA (rotation="-90 0 0" agar pas menutup sudut prisma, bukan bintang) -->
+      <a-circle position="0 1.131 0" rotation="-90 0 0" radius="0.324" segments="3" material="shader: flat; color: #0284c7"></a-circle>
+      <a-circle position="0 1.133 0" rotation="-90 0 0" radius="0.302" segments="3" material="shader: flat; color: #f8fafc"></a-circle>
+      <a-text value="3 PILAR\nEKONOMI\nINDONESIA" position="0 1.136 0" rotation="-90 0 0" align="center" color="#0f172a" width="0.85" font="roboto"></a-text>
 
     </a-box>
   </a-scene>
