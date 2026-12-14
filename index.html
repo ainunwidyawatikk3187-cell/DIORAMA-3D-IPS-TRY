@@ -27,12 +27,13 @@
     <p>Geser jari untuk memutar • Cubit untuk zoom • Tekan tombol AR di pojok kanan bawah</p>
   </div>
 
-  <a-scene
+    <a-scene
     background="color: #f8fafc"
-    renderer="colorManagement: true; antialias: true; alpha: false"
+    renderer="colorManagement: true; antialias: true; anisotropy: 16"
     webxr="optionalFeatures: hit-test, dom-overlay; overlayElement: #ui-header"
     xr-mode-ui="XRMode: ar"
   >
+
 
 
     <a-assets>
@@ -58,20 +59,20 @@
     <a-box id="diorama-root" position="0 1.05 0" rotation="16 0 0" width="0.01" height="0.01" depth="0.01" material="opacity: 0; transparent: true">
 
      <!-- 1. ALAS LINGKARAN 3 ZONA (100% Sejajar & Bersih Tanpa Tepi Putih) -->
-      <!-- Zona Agrikultur (Hijau Rumput - Tepat di bawah poster Agrikultur) -->
+          <!-- Zona Agrikultur (Hijau Rumput) -->
       <a-cylinder position="0 0.04 0" radius="0.65" height="0.08" theta-start="0" theta-length="120" material="shader: flat; color: #65a30d"></a-cylinder>
       <a-circle position="0 0.082 0" rotation="-90 0 0" radius="0.648" theta-start="0" theta-length="120"
-        material="shader: flat; src: #alas-agrikultur; repeat: 0.26 0.26; offset: 0.37 0.22"></a-circle>
+        material="shader: flat; src: #alas-agrikultur; repeat: 0.18 0.18; offset: 0.41 0.35; anisotropy: 16"></a-circle>
 
-      <!-- Zona Kelautan (Biru Laut - Tepat di bawah poster Kelautan) -->
+      <!-- Zona Kelautan (Biru Laut) -->
       <a-cylinder position="0 0.04 0" radius="0.65" height="0.08" theta-start="120" theta-length="120" material="shader: flat; color: #0284c7"></a-cylinder>
       <a-circle position="0 0.082 0" rotation="-90 0 0" radius="0.648" theta-start="120" theta-length="120"
-        material="shader: flat; src: #alas-kelautan; repeat: 0.26 0.26; offset: 0.37 0.22"></a-circle>
+        material="shader: flat; src: #alas-kelautan; repeat: 0.18 0.18; offset: 0.41 0.35; anisotropy: 16"></a-circle>
 
-      <!-- Zona Maritim (Abu-abu Aspal - Tepat di bawah poster Maritim) -->
+      <!-- Zona Maritim (Abu-abu Aspal) -->
       <a-cylinder position="0 0.04 0" radius="0.65" height="0.08" theta-start="240" theta-length="120" material="shader: flat; color: #94a3b8"></a-cylinder>
       <a-circle position="0 0.082 0" rotation="-90 0 0" radius="0.648" theta-start="240" theta-length="120"
-        material="shader: flat; src: #alas-maritim; repeat: 0.26 0.26; offset: 0.37 0.22"></a-circle>
+        material="shader: flat; src: #alas-maritim; repeat: 0.18 0.18; offset: 0.41 0.35; anisotropy: 16"></a-circle>
 
       <!-- 2. PRISMA SEGITIGA 3 PILAR EKONOMI -->
       <a-plane position="0.081 0.605 0.14" rotation="0 30 0" width="0.56" height="1.05" material="shader: flat; src: #sisi-maritim; side: double"></a-plane>
