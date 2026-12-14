@@ -6,11 +6,13 @@
   <title>Diorama 3D AR - 3 Pilar Ekonomi Indonesia</title>
   <script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
   <style>
+     <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
-    body { overflow: hidden; background: #f1f5f9; touch-action: none; }
+    html, body { background-color: #f8fafc !important; overflow: hidden; touch-action: none; color-scheme: light; }
+    .a-canvas { background-color: #f8fafc !important; }
     #ui-header {
       position: fixed; top: 0; left: 0; width: 100%; z-index: 999;
-      background: rgba(30, 41, 59, 0.92); color: #f8fafc;
+      background: #1e293b; color: #f8fafc;
       padding: 10px 14px; text-align: center; border-bottom: 1px solid #334155;
       pointer-events: none;
     }
@@ -26,11 +28,13 @@
   </div>
 
   <a-scene
-    background="color: #f1f5f9"
-    renderer="colorManagement: true; antialias: true"
+    background="color: #f8fafc"
+    renderer="colorManagement: true; antialias: true; alpha: false"
     webxr="optionalFeatures: hit-test, dom-overlay; overlayElement: #ui-header"
     xr-mode-ui="XRMode: ar"
   >
+
+
     <a-assets>
       <img id="sisi-maritim" src="sisi%20maritim.jpg" crossorigin="anonymous" />
       <img id="sisi-agrikultur" src="sisi%20agrikultur.jpg" crossorigin="anonymous" />
