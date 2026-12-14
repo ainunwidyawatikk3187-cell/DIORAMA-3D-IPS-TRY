@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Diorama 3D AR - 3 Pilar Ekonomi Indonesia</title>
+  <script type="module" src="https://googleapis.com"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
+    body { background: #0f172a; color: #f8fafc; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+    header { padding: 12px 16px; background: #1e293b; text-align: center; border-bottom: 1px solid #334155; z-index: 10; }
+    header h1 { font-size: 16px; font-weight: 700; color: #38bdf8; }
+    header p { font-size: 12px; color: #cbd5e1; margin-top: 2px; }
+    model-viewer { width: 100%; flex: 1; background: radial-gradient(circle, #1e293b 0%, #0f172a 100%); }
+    #ar-button {
+      background-color: #0284c7; color: white; border: none; border-radius: 999px;
+      padding: 12px 24px; font-size: 14px; font-weight: 600;
+      position: absolute; bottom: 24px; left: 50%; transform: translateX(-50%);
+      box-shadow: 0 4px 14px rgba(2, 132, 199, 0.5); cursor: pointer; z-index: 20;
+    }
+    #loading { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 14px; color: #94a3b8; text-align: center; padding: 0 20px; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>3 PILAR EKONOMI INDONESIA</h1>
+    <p>Geser untuk memutar 360° • Cubit untuk zoom • Tekan tombol AR untuk munculkan di meja</p>
+  </header>
+
+  <div id="loading">Merakit model 3D diorama...</div>
+
+  <model-viewer
+    id="dioramaViewer"
+    alt="Diorama 3D 3 Pilar Ekonomi Indonesia"
+    ar
+    ar-modes="webxr scene-viewer quick-look"
+    camera-controls
+    auto-rotate
+    auto-rotate-delay="1500"
+    shadow-intensity="1"
+    exposure="1.05"
+    camera-orbit="35deg 68deg 2.8m"
+  >
+    <button slot="ar-button" id="ar-button">📱 Munculkan AR di Meja</button>
+  </model-viewer>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com",
+        "three/addons/": "https://unpkg.com"
+      }
+    }
+  </script>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
+
+    const loader = new THREE.TextureLoader();
+
+    function loadTex(url) {
+      return new Promise((resolve, reject) => {
+        loader.load(
+          encodeURI(url),
+          (tex) => {
+            tex.colorSpace = THREE.SRGBColorSpace;
+            tex.anisotropy = 8;
+            resolve(tex);
+          },
+          undefined,
+          (err) => reject(err)
+        );
+      });
+    }
+
+    async function buildDiorama() {
+      try {
+        const [
+          texSisiMaritim,
+          texSisiAgrikultur,
+          texSisiKelautan,
+          texAlasMaritim,
+          texAlasAgrikultur,
+          texAlasKelautan
+        ] = await Promise.all([
+          loadTex('./sisi maritim.jpg'),
+          loadTex('./sisi agrikultur.jpg'),
+          loadTex('./sisi kelautan.jpg'),
+          loadTex('./alas-maritim.jpg'),
+          loadTex('./alas-agrikultur.jpg'),
+          loadTex('./alas-kelautan.jpg')
+        ]);
+
+        const scene = new THREE.Scene();
+        const group = new THREE.Group();
+
+        // 1. ALAS LINGKARAN 3 ZONA
+        const baseRadius = 0.65;
+        const baseHeight = 0.08;
+        const sectorAngle = (Math.PI * 2) / 3;
+
+        const baseZones = [
+          { tex: texAlasMaritim, start: 0 },
+          { tex: texAlasAgrikultur, start: sectorAngle },
+          { tex: texAlasKelautan, start: sectorAngle * 2 }
+        ];
+
+        baseZones.forEach((zone) => {
+          const capGeo = new THREE.CircleGeometry(baseRadius, 32, zone.start, sectorAngle);
+          capGeo.rotateX(-Math.PI / 2);
+          const capMat = new THREE.MeshStandardMaterial({ map: zone.tex, roughness: 0.7 });
+          const capMesh = new THREE.Mesh(capGeo, capMat);
+          capMesh.position.y = baseHeight;
+          group.add(capMesh);
+
+          const wallGeo = new THREE.CylinderGeometry(
+            baseRadius, baseRadius, baseHeight, 32, 1, true,
+            zone.start + Math.PI / 2, sectorAngle
+          );
+          const wallMat = new THREE.MeshStandardMaterial({ map: zone.tex, roughness: 0.8 });
+          const wallMesh = new THREE.Mesh(wallGeo, wallMat);
+          wallMesh.position.y = baseHeight / 2;
+          group.add(wallMesh);
+        });
+
+        const bottomGeo = new THREE.CircleGeometry(baseRadius, 48);
+        bottomGeo.rotateX(Math.PI / 2);
+        const bottomMesh = new THREE.Mesh(bottomGeo, new THREE.MeshStandardMaterial({ color: 0x334155 }));
+        group.add(bottomMesh);
+
+        // 2. PRISMA SEGITIGA 3 PILAR EKONOMI
+        const prismHeight = 1.05;
+        const panelWidth = 0.56;
+        const apothem = panelWidth / (2 * Math.sqrt(3));
+
+        const panels = [
+          { tex: texSisiMaritim, angle: Math.PI / 6 },
+          { tex: texSisiAgrikultur, angle: Math.PI / 6 + sectorAngle },
+          { tex: texSisiKelautan, angle: Math.PI / 6 + sectorAngle * 2 }
+        ];
+
+        panels.forEach((p) => {
+          const planeGeo = new THREE.PlaneGeometry(panelWidth, prismHeight);
+          const planeMat = new THREE.MeshStandardMaterial({
+            map: p.tex,
+            roughness: 0.55,
+            side: THREE.DoubleSide
+          });
+          const panelMesh = new THREE.Mesh(planeGeo, planeMat);
+
+          panelMesh.position.x = Math.sin(p.angle) * apothem;
+          panelMesh.position.z = Math.cos(p.angle) * apothem;
+          panelMesh.position.y = baseHeight + prismHeight / 2;
+          panelMesh.rotation.y = p.angle;
+
+          group.add(panelMesh);
+        });
+
+        // 3. TUTUP ATAS PRISMA SEGITIGA
+        const topTriRadius = panelWidth / Math.sqrt(3);
+        const topTriGeo = new THREE.CircleGeometry(topTriRadius, 3);
+        topTriGeo.rotateX(-Math.PI / 2);
+        topTriGeo.rotateY(Math.PI / 6);
+        const topTriMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.6 });
+        const topTriMesh = new THREE.Mesh(topTriGeo, topTriMat);
+        topTriMesh.position.y = baseHeight + prismHeight;
+        group.add(topTriMesh);
+
+        scene.add(group);
+
+        const exporter = new GLTFExporter();
+        exporter.parse(
+          scene,
+          (glbBuffer) => {
+            const blob = new Blob([glbBuffer], { type: 'model/gltf-binary' });
+            const url = URL.createObjectURL(blob);
+            const viewer = document.getElementById('dioramaViewer');
+            viewer.src = url;
+            document.getElementById('loading').style.display = 'none';
+          },
+          (error) => {
+            console.error('Gagal ekspor GLB:', error);
+            document.getElementById('loading').textContent = 'Gagal memproses model 3D.';
+          },
+          { binary: true }
+        );
+      } catch (err) {
+        console.error(err);
+        document.getElementById('loading').textContent =
+          'Gagal memuat gambar. Pastikan semua file JPG berada di folder yang sama dengan index.html';
+      }
+    }
+
+    buildDiorama();
+  </script>
+</body>
+</html>
