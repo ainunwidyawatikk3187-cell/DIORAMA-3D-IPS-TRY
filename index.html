@@ -189,7 +189,7 @@
       } catch (err) {
         console.error(err);
         document.getElementById('loading').textContent =
-          'Gagal memuat gambar. Pastikan semua file JPG berada di folder yang sama dengan index.html';
+          'Gagal memuat gambar: ' + err.message;
       }
     }
 
