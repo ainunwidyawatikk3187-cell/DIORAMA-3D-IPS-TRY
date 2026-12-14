@@ -4,248 +4,133 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Diorama 3D AR - 3 Pilar Ekonomi Indonesia</title>
+  <script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
-    body { background: #0f172a; color: #f8fafc; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
-    header { padding: 12px 16px; background: #1e293b; text-align: center; border-bottom: 1px solid #334155; z-index: 10; }
-    header h1 { font-size: 16px; font-weight: 700; color: #38bdf8; }
-    header p { font-size: 12px; color: #cbd5e1; margin-top: 2px; }
-    model-viewer { width: 100%; flex: 1; background: radial-gradient(circle, #1e293b 0%, #0f172a 100%); }
-    #ar-button {
-      background-color: #0284c7; color: white; border: none; border-radius: 999px;
-      padding: 12px 24px; font-size: 14px; font-weight: 600;
-      position: absolute; bottom: 24px; left: 50%; transform: translateX(-50%);
-      box-shadow: 0 4px 14px rgba(2, 132, 199, 0.5); cursor: pointer; z-index: 20;
+    body { overflow: hidden; background: #0f172a; touch-action: none; }
+    #ui-header {
+      position: fixed; top: 0; left: 0; width: 100%; z-index: 999;
+      background: rgba(30, 41, 59, 0.92); color: #f8fafc;
+      padding: 10px 14px; text-align: center; border-bottom: 1px solid #334155;
+      pointer-events: none;
     }
-    #loading { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 14px; color: #94a3b8; text-align: center; padding: 0 20px; }
+    #ui-header h1 { font-size: 15px; color: #38bdf8; }
+    #ui-header p { font-size: 11px; color: #cbd5e1; margin-top: 2px; }
   </style>
 </head>
 <body>
 
-  <header>
+  <div id="ui-header">
     <h1>3 PILAR EKONOMI INDONESIA</h1>
-    <p>Geser untuk memutar 360° • Cubit untuk zoom • Tekan tombol AR untuk munculkan di meja</p>
-  </header>
+    <p>Geser jari untuk memutar • Cubit untuk zoom • Tekan tombol AR di pojok kanan bawah</p>
+  </div>
 
-  <div id="loading">Merakit model 3D diorama...</div>
-
-  <model-viewer
-    id="dioramaViewer"
-    alt="Diorama 3D 3 Pilar Ekonomi Indonesia"
-    ar
-    ar-modes="webxr scene-viewer quick-look"
-    camera-controls
-    auto-rotate
-    auto-rotate-delay="1500"
-    shadow-intensity="1"
-    exposure="1.05"
-    camera-orbit="35deg 68deg 2.8m"
+  <a-scene
+    background="color: #0f172a"
+    renderer="colorManagement: true; antialias: true"
+    webxr="optionalFeatures: hit-test, dom-overlay; overlayElement: #ui-header"
+    vr-mode-ui="enabled: true"
   >
-    <button slot="ar-button" id="ar-button">📱 Munculkan AR di Meja</button>
-  </model-viewer>
+    <a-assets>
+      <img id="sisi-maritim" src="sisi%20maritim.jpg" crossorigin="anonymous" />
+      <img id="sisi-agrikultur" src="sisi%20agrikultur.jpg" crossorigin="anonymous" />
+      <img id="sisi-kelautan" src="sisi%20kelautan.jpg" crossorigin="anonymous" />
+      <img id="alas-maritim" src="alas-maritim.jpg" crossorigin="anonymous" />
+      <img id="alas-agrikultur" src="alas-agrikultur.jpg" crossorigin="anonymous" />
+      <img id="alas-kelautan" src="alas-kelautan.jpg" crossorigin="anonymous" />
+    </a-assets>
+
+    <!-- Pencahayaan -->
+    <a-light type="ambient" intensity="0.95"></a-light>
+    <a-light type="directional" position="2 4 3" intensity="0.75"></a-light>
+   
+   <!-- Kamera -->
+    <a-box position="0 0.7 2.2" width="0.01" height="0.01" depth="0.01" material="opacity: 0; transparent: true">
+      <a-camera look-controls="enabled: false" wasd-controls="enabled: false"></a-camera>
+    </a-box>
+
+    <!-- Wadah Utama Diorama -->
+    <a-box id="diorama-root" position="0 0 0" width="0.01" height="0.01" depth="0.01" material="opacity: 0; transparent: true">
+
+      <!-- 1. ALAS LINGKARAN 3 ZONA -->
+      <!-- Zona Maritim (Abu-abu) -->
+      <a-cylinder position="0 0.04 0" radius="0.65" height="0.08" theta-start="0" theta-length="120" color="#64748b"></a-cylinder>
+      <a-circle position="0 0.081 0" rotation="-90 0 0" radius="0.64" theta-start="0" theta-length="120" src="#alas-maritim"></a-circle>
+
+      <!-- Zona Agrikultur (Hijau) -->
+      <a-cylinder position="0 0.04 0" radius="0.65" height="0.08" theta-start="120" theta-length="120" color="#22c55e"></a-cylinder>
+      <a-circle position="0 0.081 0" rotation="-90 0 0" radius="0.64" theta-start="120" theta-length="120" src="#alas-agrikultur"></a-circle>
+
+      <!-- Zona Kelautan (Biru) -->
+      <a-cylinder position="0 0.04 0" radius="0.65" height="0.08" theta-start="240" theta-length="120" color="#0284c7"></a-cylinder>
+      <a-circle position="0 0.081 0" rotation="-90 0 0" radius="0.64" theta-start="240" theta-length="120" src="#alas-kelautan"></a-circle>
+
+      <!-- 2. PRISMA SEGITIGA 3 PILAR EKONOMI -->
+      <!-- Sisi 1: Ekonomi Maritim -->
+      <a-plane position="0.081 0.605 0.14" rotation="0 30 0" width="0.56" height="1.05" src="#sisi-maritim" side="double"></a-plane>
+
+      <!-- Sisi 2: Ekonomi Agrikultur -->
+      <a-plane position="0.081 0.605 -0.14" rotation="0 150 0" width="0.56" height="1.05" src="#sisi-agrikultur" side="double"></a-plane>
+
+      <!-- Sisi 3: Ekonomi Kelautan -->
+      <a-plane position="-0.162 0.605 0" rotation="0 -90 0" width="0.56" height="1.05" src="#sisi-kelautan" side="double"></a-plane>
+
+      <!-- 3. TUTUP ATAS PRISMA SEGITIGA -->
+      <a-circle position="0 1.131 0" rotation="-90 30 0" radius="0.323" segments="3" color="#f8fafc"></a-circle>
+      <a-text value="3 PILAR\nEKONOMI\nINDONESIA" position="0 1.135 0" rotation="-90 0 0" align="center" color="#0f172a" width="0.85"></a-text>
+
+    </a-box>
+  </a-scene>
 
   <script>
-    (function loadModelViewer() {
-      const s = document.createElement('script');
-      s.type = 'module';
-      s.src = ['https:/', 'https://googleapis.com', 'ajax', 'libs', 'model-viewer', '3.5.0', 'model-viewer.min.js'].join('/');
-      document.head.appendChild(s);
-    })();
-  </script>
+    // Kontrol putar manual dengan jari/mouse & pinch zoom
+    const root = document.getElementById('diorama-root');
+    let isDragging = false, prevX = 0, prevY = 0;
+    let rotY = 0, rotX = 12, scale = 1, initialPinch = null;
 
-  <script type="module">
-    const threeBase = ['https:/', 'cdn.jsdelivr.net', 'npm', 'three@0.160.0'].join('/');
-    const THREE = await import(threeBase + '/build/three.module.js');
-    const { GLTFExporter } = await import(threeBase + '/examples/jsm/exporters/GLTFExporter.js');
-
-    const loader = new THREE.TextureLoader();
-
-    // Memuat gambar poster penuh (sisi tegak prisma)
-    function loadPosterTex(url) {
-      return new Promise((resolve, reject) => {
-        loader.load(
-          encodeURI(url),
-          (tex) => {
-            tex.colorSpace = THREE.SRGBColorSpace;
-            tex.anisotropy = 8;
-            resolve(tex);
-          },
-          undefined,
-          (err) => reject(new Error('Gagal memuat ' + url))
-        );
-      });
+    function updateTransform() {
+      root.setAttribute('rotation', `${rotX} ${rotY} 0`);
+      root.setAttribute('scale', `${scale} ${scale} ${scale}`);
     }
 
-    // Memotong bagian tengah ilustrasi alas agar area putih luar tidak terbawa
-    function loadCroppedBaseTex(url) {
-      return new Promise((resolve, reject) => {
-        const img = new Image();
-        img.crossOrigin = 'anonymous';
-        img.onload = () => {
-          const canvas = document.createElement('canvas');
-          canvas.width = 512;
-          canvas.height = 512;
-          const ctx = canvas.getContext('2d');
-          // Fokus memotong area tengah-bawah tempat warna jalan/air/rumput berada
-          const sx = img.width * 0.22;
-          const sy = img.height * 0.44;
-          const sw = img.width * 0.56;
-          const sh = img.height * 0.26;
-          ctx.drawImage(img, sx, sy, sw, sh, 0, 0, 512, 512);
-          const tex = new THREE.CanvasTexture(canvas);
-          tex.colorSpace = THREE.SRGBColorSpace;
-          tex.anisotropy = 8;
-          resolve(tex);
-        };
-        img.onerror = () => reject(new Error('Gagal memuat ' + url));
-        img.src = encodeURI(url);
-      });
-    }
-
-    // Membuat tekstur tutup segitiga atas bertuliskan judul
-    function createTopCapTex() {
-      const canvas = document.createElement('canvas');
-      canvas.width = 512;
-      canvas.height = 512;
-      const ctx = canvas.getContext('2d');
-      ctx.fillStyle = '#f8fafc';
-      ctx.fillRect(0, 0, 512, 512);
-      ctx.strokeStyle = '#0284c7';
-      ctx.lineWidth = 14;
-      ctx.strokeRect(20, 20, 472, 472);
-
-      ctx.fillStyle = '#0f172a';
-      ctx.font = 'bold 34px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText('3 PILAR', 256, 220);
-      ctx.fillText('EKONOMI', 256, 262);
-      ctx.fillText('INDONESIA', 256, 304);
-
-      const tex = new THREE.CanvasTexture(canvas);
-      tex.colorSpace = THREE.SRGBColorSpace;
-      return tex;
-    }
-
-    async function buildDiorama() {
-      try {
-        const [
-          texSisiMaritim,
-          texSisiAgrikultur,
-          texSisiKelautan,
-          texAlasMaritim,
-          texAlasAgrikultur,
-          texAlasKelautan
-        ] = await Promise.all([
-          loadPosterTex('./sisi maritim.jpg'),
-          loadPosterTex('./sisi agrikultur.jpg'),
-          loadPosterTex('./sisi kelautan.jpg'),
-          loadCroppedBaseTex('./alas-maritim.jpg'),
-          loadCroppedBaseTex('./alas-agrikultur.jpg'),
-          loadCroppedBaseTex('./alas-kelautan.jpg')
-        ]);
-
-        const scene = new THREE.Scene();
-        const group = new THREE.Group();
-
-        const baseRadius = 0.65;
-        const baseHeight = 0.08;
-        const sectorAngle = (Math.PI * 2) / 3;
-
-        // 1. ALAS LINGKARAN 3 ZONA (Disinkronkan dengan sudut sisi prisma)
-        const baseZones = [
-          { tex: texAlasMaritim, start: -Math.PI / 6 },
-          { tex: texAlasAgrikultur, start: -Math.PI / 6 + sectorAngle },
-          { tex: texAlasKelautan, start: -Math.PI / 6 + sectorAngle * 2 }
-        ];
-
-        baseZones.forEach((zone) => {
-          const capGeo = new THREE.CircleGeometry(baseRadius, 36, zone.start, sectorAngle);
-          capGeo.rotateX(-Math.PI / 2);
-          const capMat = new THREE.MeshStandardMaterial({ map: zone.tex, roughness: 0.75 });
-          const capMesh = new THREE.Mesh(capGeo, capMat);
-          capMesh.position.y = baseHeight;
-          group.add(capMesh);
-
-          const wallGeo = new THREE.CylinderGeometry(
-            baseRadius, baseRadius, baseHeight, 36, 1, true,
-            zone.start + Math.PI / 2, sectorAngle
-          );
-          const wallMat = new THREE.MeshStandardMaterial({ map: zone.tex, roughness: 0.85 });
-          const wallMesh = new THREE.Mesh(wallGeo, wallMat);
-          wallMesh.position.y = baseHeight / 2;
-          group.add(wallMesh);
-        });
-
-        const bottomGeo = new THREE.CircleGeometry(baseRadius, 48);
-        bottomGeo.rotateX(Math.PI / 2);
-        const bottomMesh = new THREE.Mesh(bottomGeo, new THREE.MeshStandardMaterial({ color: 0x1e293b }));
-        group.add(bottomMesh);
-
-        // 2. PRISMA SEGITIGA 3 PILAR EKONOMI
-        const prismHeight = 1.05;
-        const panelWidth = 0.56;
-        const apothem = panelWidth / (2 * Math.sqrt(3));
-
-        const panels = [
-          { tex: texSisiMaritim, angle: Math.PI / 6 },
-          { tex: texSisiAgrikultur, angle: Math.PI / 6 + sectorAngle },
-          { tex: texSisiKelautan, angle: Math.PI / 6 + sectorAngle * 2 }
-        ];
-
-        panels.forEach((p) => {
-          const planeGeo = new THREE.PlaneGeometry(panelWidth, prismHeight);
-          const planeMat = new THREE.MeshStandardMaterial({
-            map: p.tex,
-            roughness: 0.55,
-            side: THREE.DoubleSide
-          });
-          const panelMesh = new THREE.Mesh(planeGeo, planeMat);
-
-          panelMesh.position.x = Math.sin(p.angle) * apothem;
-          panelMesh.position.z = Math.cos(p.angle) * apothem;
-          panelMesh.position.y = baseHeight + prismHeight / 2;
-          panelMesh.rotation.y = p.angle;
-
-          group.add(panelMesh);
-        });
-
-        // 3. TUTUP ATAS PRISMA SEGITIGA
-        const topTriRadius = panelWidth / Math.sqrt(3);
-        const topTriGeo = new THREE.CircleGeometry(topTriRadius, 3);
-        topTriGeo.rotateX(-Math.PI / 2);
-        topTriGeo.rotateY(Math.PI / 6);
-        const topTriMat = new THREE.MeshStandardMaterial({ map: createTopCapTex(), roughness: 0.6 });
-        const topTriMesh = new THREE.Mesh(topTriGeo, topTriMat);
-        topTriMesh.position.y = baseHeight + prismHeight;
-        group.add(topTriMesh);
-
-        scene.add(group);
-
-        // Ekspor ke biner GLB
-        const exporter = new GLTFExporter();
-        exporter.parse(
-          scene,
-          (glbBuffer) => {
-            const blob = new Blob([glbBuffer], { type: 'model/gltf-binary' });
-            const url = URL.createObjectURL(blob);
-            const viewer = document.getElementById('dioramaViewer');
-            viewer.src = url;
-            document.getElementById('loading').style.display = 'none';
-          },
-          (error) => {
-            console.error('Gagal ekspor GLB:', error);
-            document.getElementById('loading').textContent = 'Gagal merakit model 3D.';
-          },
-          { binary: true }
-        );
-      } catch (err) {
-        console.error(err);
-        document.getElementById('loading').textContent = 'Error: ' + err.message;
+    // Putar otomatis pelan saat tidak disentuh
+    setInterval(() => {
+      if (!isDragging) {
+        rotY = (rotY + 0.35) % 360;
+        updateTransform();
       }
-    }
+    }, 30);
 
-    buildDiorama();
+    window.addEventListener('pointerdown', (e) => { isDragging = true; prevX = e.clientX; prevY = e.clientY; });
+    window.addEventListener('pointerup', () => { isDragging = false; });
+    window.addEventListener('pointermove', (e) => {
+      if (!isDragging) return;
+      rotY += (e.clientX - prevX) * 0.6;
+      rotX = Math.max(-35, Math.min(65, rotX + (e.clientY - prevY) * 0.4));
+      prevX = e.clientX; prevY = e.clientY;
+      updateTransform();
+    });
+
+    // Zoom dengan scroll mouse (laptop) atau cubit 2 jari (HP)
+    window.addEventListener('wheel', (e) => {
+      scale = Math.max(0.5, Math.min(2.4, scale - e.deltaY * 0.001));
+      updateTransform();
+    });
+
+    window.addEventListener('touchmove', (e) => {
+      if (e.touches.length === 2) {
+        const dx = e.touches[0].clientX - e.touches[1].clientX;
+        const dy = e.touches[0].clientY - e.touches[1].clientY;
+        const dist = Math.hypot(dx, dy);
+        if (initialPinch) {
+          scale = Math.max(0.5, Math.min(2.4, scale * (dist / initialPinch)));
+          updateTransform();
+        }
+        initialPinch = dist;
+      }
+    });
+    window.addEventListener('touchend', () => { initialPinch = null; });
   </script>
+
 </body>
 </html>
